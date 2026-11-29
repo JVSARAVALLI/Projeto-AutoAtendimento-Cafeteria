@@ -1,4 +1,4 @@
-﻿@model List<Projeto_do_semestre.Models.ItemCarrinho>
+﻿@model List<Projeto_do_semestre.Models.Pedido>
 @{
     ViewData["Title"] = "Monitor de Pedidos - Mokka Café";
 }
@@ -180,131 +180,295 @@
         opacity: 0.95;
     }
 </style>
+@{
+    var pedidos = Model ?? new List<Projeto_do_semestre.Models.Pedido>();
 
+    var pedidosPendentes = pedidos
+        .Where(p => p.Status == "pendente")
+        .ToList();
+
+    var pedidosEmPreparo = pedidos
+        .Where(p => p.Status == "em_preparo")
+        .ToList();
+
+    var pedidosProntos = pedidos
+        .Where(p => p.Status == "pronto")
+        .ToList();
+}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="kitchen-title m-0">
         <i class="bi bi-display me-2"></i> Monitor de Pedidos e Alertas
     </h3>
+
     <span class="text-muted fw-bold small">
-        <i class="bi bi-arrow-repeat me-1 text-success"></i> Atualizado em tempo real
+        <i class="bi bi-arrow-repeat me-1 text-success"></i>
+        Atualizado em @DateTime.Now.ToString("HH:mm")
     </span>
 </div>
 
-<!-- KANBAN DA COZINHA -->
 <div class="row g-4">
 
-    <!-- COLUNA 1: NA FILA / PENDENTE -->
+    <!-- COLUNA 1: NA FILA -->
     <div class="col-12 col-md-4">
         <div class="kanban-col-card">
+
             <div class="kanban-header">
                 <h5 class="kanban-title title-pending">
                     <i class="bi bi-hourglass-split"></i> Na Fila
                 </h5>
-                <span class="badge-count badge-pending">2 Pedidos</span>
+
+                <span class="badge-count badge-pending">
+                    @pedidosPendentes.Count Pedidos
+                </span>
             </div>
 
-            <!-- PEDIDO #1042 -->
-            <div class="order-card">
-                <div class="order-card-header">
-                    <span class="order-number">#1042</span>
-                    <span class="order-timer text-warning"><i class="bi bi-clock me-1"></i> Há 3 min</span>
+            @if (!pedidosPendentes.Any())
+            {
+                <p class="text-muted text-center mt-3">
+                    Nenhum pedido na fila.
+                </p>
+            }
+
+            @foreach (var pedido in pedidosPendentes)
+            {
+                <div class="order-card">
+
+                    <div class="order-card-header">
+                        <span class="order-number">
+                            #@pedido.NumeroSenha
+                        </span>
+
+                        <span class="order-timer">
+                            <i class="bi bi-clock me-1"></i>
+                            @pedido.DataHoraPedido.ToString("HH:mm")
+                        </span>
+                    </div>
+
+                    <span class="order-type-badge type-dine-in">
+                        Pedido recebido
+                    </span>
+
+                    <ul class="order-items-list">
+                        @foreach (var item in pedido.Itens)
+                        {
+                            <li>
+                                <span>
+                                    @item.Quantidade x @item.NomeProduto
+                                </span>
+                            </li>
+
+                            @if (!string.IsNullOrWhiteSpace(item.Observacao))
+                            {
+                                <div class="order-obs">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    Obs: @item.Observacao
+                                </div>
+                            }
+                        }
+                    </ul>
+
+                    <div class="small text-muted mb-2">
+                        Total: R$ @pedido.ValorTotal.ToString("N2")
+                    </div>
+
+                    <form asp-controller="Pedido"
+                          asp-action="AtualizarStatus"
+                          method="post">
+
+                        <input type="hidden"
+                               name="idPedido"
+                               value="@pedido.IdPedido" />
+
+                        <input type="hidden"
+                               name="novoStatus"
+                               value="em_preparo" />
+
+                        <button type="submit"
+                                class="btn-action-status btn-start-prep">
+                            <span>Iniciar Preparo</span>
+                            <i class="bi bi-arrow-right-circle-fill"></i>
+                        </button>
+                    </form>
+
                 </div>
-                <span class="order-type-badge type-dine-in">Comer Aqui</span>
-
-                <ul class="order-items-list">
-                    <li><span>2x Cappuccino Mokka</span></li>
-                    <li><span>1x Pão de Queijo</span></li>
-                </ul>
-
-                <div class="order-obs">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Obs: 1 Cappuccino Sem Açúcar
-                </div>
-
-                <button class="btn-action-status btn-start-prep">
-                    <span>Iniciar Preparo</span>
-                    <i class="bi bi-arrow-right-circle-fill"></i>
-                </button>
-            </div>
-
-            <!-- PEDIDO #1043 -->
-            <div class="order-card">
-                <div class="order-card-header">
-                    <span class="order-number">#1043</span>
-                    <span class="order-timer"><i class="bi bi-clock me-1"></i> Há 1 min</span>
-                </div>
-                <span class="order-type-badge type-takeout">Para Levar</span>
-
-                <ul class="order-items-list">
-                    <li><span>1x Iced Caramel Mokka</span></li>
-                    <li><span>1x Croissant Manteiga</span></li>
-                </ul>
-
-                <button class="btn-action-status btn-start-prep">
-                    <span>Iniciar Preparo</span>
-                    <i class="bi bi-arrow-right-circle-fill"></i>
-                </button>
-            </div>
+            }
         </div>
     </div>
 
     <!-- COLUNA 2: EM PREPARO -->
     <div class="col-12 col-md-4">
         <div class="kanban-col-card">
+
             <div class="kanban-header">
                 <h5 class="kanban-title title-preparing">
                     <i class="bi bi-fire"></i> Em Preparo
                 </h5>
-                <span class="badge-count badge-preparing">1 Pedido</span>
+
+                <span class="badge-count badge-preparing">
+                    @pedidosEmPreparo.Count Pedidos
+                </span>
             </div>
 
-            <!-- PEDIDO #1041 -->
-            <div class="order-card" style="border-left: 4px solid var(--mokka-brown);">
-                <div class="order-card-header">
-                    <span class="order-number">#1041</span>
-                    <span class="order-timer text-danger"><i class="bi bi-clock me-1"></i> Há 8 min</span>
+            @if (!pedidosEmPreparo.Any())
+            {
+                <p class="text-muted text-center mt-3">
+                    Nenhum pedido em preparo.
+                </p>
+            }
+
+            @foreach (var pedido in pedidosEmPreparo)
+            {
+                <div class="order-card"
+                     style="border-left: 4px solid var(--mokka-brown);">
+
+                    <div class="order-card-header">
+                        <span class="order-number">
+                            #@pedido.NumeroSenha
+                        </span>
+
+                        <span class="order-timer">
+                            <i class="bi bi-clock me-1"></i>
+                            @pedido.DataHoraPedido.ToString("HH:mm")
+                        </span>
+                    </div>
+
+                    <span class="order-type-badge type-takeout">
+                        Em preparo
+                    </span>
+
+                    <ul class="order-items-list">
+                        @foreach (var item in pedido.Itens)
+                        {
+                            <li>
+                                <span>
+                                    @item.Quantidade x @item.NomeProduto
+                                </span>
+                            </li>
+
+                            @if (!string.IsNullOrWhiteSpace(item.Observacao))
+                            {
+                                <div class="order-obs">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                    Obs: @item.Observacao
+                                </div>
+                            }
+                        }
+                    </ul>
+
+                    <div class="small text-muted mb-2">
+                        Total: R$ @pedido.ValorTotal.ToString("N2")
+                    </div>
+
+                    <form asp-controller="Pedido"
+                          asp-action="AtualizarStatus"
+                          method="post">
+
+                        <input type="hidden"
+                               name="idPedido"
+                               value="@pedido.IdPedido" />
+
+                        <input type="hidden"
+                               name="novoStatus"
+                               value="pronto" />
+
+                        <button type="submit"
+                                class="btn-action-status btn-finish-prep">
+                            <i class="bi bi-check-lg"></i>
+                            <span>Concluir Pedido</span>
+                        </button>
+                    </form>
+
                 </div>
-                <span class="order-type-badge type-dine-in">Comer Aqui</span>
-
-                <ul class="order-items-list">
-                    <li><span>1x Combo Executivo</span></li>
-                    <li class="ps-3 text-muted small">↳ Latte Grande + Quiche de Queijo</li>
-                </ul>
-
-                <button class="btn-action-status btn-finish-prep">
-                    <i class="bi bi-check-lg"></i>
-                    <span>Concluir Pedido</span>
-                </button>
-            </div>
+            }
         </div>
     </div>
 
-    <!-- COLUNA 3: PRONTO / ENTREGUE -->
+    <!-- COLUNA 3: PRONTO PARA RETIRADA -->
     <div class="col-12 col-md-4">
         <div class="kanban-col-card">
+
             <div class="kanban-header">
                 <h5 class="kanban-title title-ready">
-                    <i class="bi bi-check-circle-fill"></i> Pronto para Retirada
+                    <i class="bi bi-check-circle-fill"></i>
+                    Pronto para Retirada
                 </h5>
-                <span class="badge-count badge-ready">1 Pedido</span>
+
+                <span class="badge-count badge-ready">
+                    @pedidosProntos.Count Pedidos
+                </span>
             </div>
 
-            <!-- PEDIDO #1040 -->
-            <div class="order-card" style="opacity: 0.85;">
-                <div class="order-card-header">
-                    <span class="order-number">#1040</span>
-                    <span class="order-timer text-success"><i class="bi bi-check2 me-1"></i> Pronto</span>
+            @if (!pedidosProntos.Any())
+            {
+                <p class="text-muted text-center mt-3">
+                    Nenhum pedido pronto.
+                </p>
+            }
+
+            @foreach (var pedido in pedidosProntos)
+            {
+                <div class="order-card" style="opacity: 0.85;">
+
+                    <div class="order-card-header">
+                        <span class="order-number">
+                            #@pedido.NumeroSenha
+                        </span>
+
+                        <span class="order-timer text-success">
+                            <i class="bi bi-check2 me-1"></i>
+                            Pronto
+                        </span>
+                    </div>
+
+                    <span class="order-type-badge type-takeout">
+                        Aguardando retirada
+                    </span>
+
+                    <ul class="order-items-list">
+                        @foreach (var item in pedido.Itens)
+                        {
+                            <li>
+                                <span>
+                                    @item.Quantidade x @item.NomeProduto
+                                </span>
+                            </li>
+
+                            @if (!string.IsNullOrWhiteSpace(item.Observacao))
+                            {
+                                <li>
+                                    <div class="order-obs">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                        Obs: @item.Observacao
+                                    </div>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    <div class="small text-muted mb-2">
+                        Total: R$ @pedido.ValorTotal.ToString("N2")
+                    </div>
+
+                    <form asp-controller="Pedido"
+                          asp-action="AtualizarStatus"
+                          method="post">
+
+                        <input type="hidden"
+                               name="idPedido"
+                               value="@pedido.IdPedido" />
+
+                        <input type="hidden"
+                               name="novoStatus"
+                               value="entregue" />
+
+                        <button type="submit"
+                                class="btn-action-status btn-archive">
+                            <span>Finalizar / Entregue</span>
+                        </button>
+                    </form>
+
                 </div>
-                <span class="order-type-badge type-takeout">Para Levar</span>
-
-                <ul class="order-items-list">
-                    <li><span>1x Expresso Tradicional</span></li>
-                    <li><span>1x Brownie Cacau 70%</span></li>
-                </ul>
-
-                <button class="btn-action-status btn-archive">
-                    <span>Finalizar / Entregue</span>
-                </button>
-            </div>
+            }
         </div>
     </div>
 

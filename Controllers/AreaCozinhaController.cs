@@ -1,29 +1,47 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
+using Projeto_do_semestre.Dao;
 
 namespace Projeto_do_semestre.Controllers
 {
     public class AreaCozinhaController : Controller
     {
-            public IActionResult CozIndex()
+        private readonly PedidoDao pedidoDao;
+
+        public AreaCozinhaController(PedidoDao pedidoDao)
+        {
+            this.pedidoDao = pedidoDao;
+        }
+
+        // GET: /AreaCozinha/CozIndex
+        [HttpGet]
+        public IActionResult CozIndex()
+        {
+            var pedidos = pedidoDao.ListarPedidosCozinha();
+
+            return View(pedidos);
+        }
+
+        public IActionResult CozCatalogo()
         {
             return View();
         }
-            public IActionResult CozCatalogo()
+
+        public IActionResult CozInsumos()
         {
             return View();
         }
-            public IActionResult CozInsumos()
+
+        public IActionResult CozFuncionarios()
         {
             return View();
         }
-            public IActionResult CozFuncionarios()
-        {
-            return View();
-        }
+
         public IActionResult CozCompras()
         {
             return View();
         }
+
         public IActionResult CozDashboard()
         {
             return View();

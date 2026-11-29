@@ -200,13 +200,15 @@ public class PedidoController(PedidoDao pedidoDao, ProdutoDao produtoDao) : Cont
     // ==========================================
 
     // GET: /Pedido/Cozinha
+   
+    
+    [HttpGet]
     public IActionResult Cozinha()
     {
         var pedidosPendentes = pedidoDao.ListarPedidosCozinha();
 
         return View("~/Views/AreaCozinha/CozIndex.cshtml", pedidosPendentes);
     }
-
     // POST: /Pedido/AtualizarStatus
     [HttpPost]
     public IActionResult AtualizarStatus(int idPedido, string novoStatus)

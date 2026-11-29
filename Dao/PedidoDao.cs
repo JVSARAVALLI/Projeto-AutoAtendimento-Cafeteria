@@ -66,29 +66,75 @@ namespace Projeto_do_semestre.Dao
         public List<Pedido> ListarPedidosCozinha()
         {
             var lista = new List<Pedido>();
+
             using var conexao = Banco.ObterConexao();
             conexao.Open();
 
             var sql = @"
-            SELECT id_pedido, numero_senha, data_hora_pedido, status, valor_total 
-            FROM PEDIDO 
-            WHERE status IN ('pendente', 'em_preparo') 
-            ORDER BY id_pedido ASC;";
+        SELECT
+            p.id_pedido,
+            p.numero_senha,
+            p.data_hora_pedido,
+            p.status,
+            p.valor_total,
+            c.id_produto,
+            c.quantidade,
+            c.preco_unitario,
+            c.observacao,
+            pr.nome
+        FROM PEDIDO p
+        LEFT JOIN CONTEM c
+            ON p.id_pedido = c.id_pedido
+        LEFT JOIN PRODUTO pr
+            ON c.id_produto = pr.id_produto
+        WHERE p.status IN ('pendente', 'em_preparo', 'pronto')
+        ORDER BY p.id_pedido ASC;";
 
             using var cmd = new SqliteCommand(sql, conexao);
             using var leitor = cmd.ExecuteReader();
 
+            // Evita criar um pedido repetido para cada produto
+            var pedidos = new Dictionary<int, Pedido>();
+
             while (leitor.Read())
             {
-                lista.Add(new Pedido
+                int idPedido = leitor.GetInt32(0);
+
+                if (!pedidos.TryGetValue(idPedido, out var pedido))
                 {
-                    IdPedido = leitor.GetInt32(0),
-                    NumeroSenha = leitor.GetInt32(1),
-                    DataHoraPedido = leitor.GetDateTime(2),
-                    Status = leitor.GetString(3),
-                    ValorTotal = leitor.GetDecimal(4)
-                });
+                    pedido = new Pedido
+                    {
+                        IdPedido = idPedido,
+                        NumeroSenha = leitor.GetInt32(1),
+                        DataHoraPedido = leitor.GetDateTime(2),
+                        Status = leitor.GetString(3),
+                        ValorTotal = leitor.GetDecimal(4)
+                    };
+
+                    pedidos.Add(idPedido, pedido);
+                }
+
+                // Um pedido pode não possuir itens vinculados
+                if (!leitor.IsDBNull(5))
+                {
+                    pedido.Itens.Add(new ItemPedido
+                    {
+                        IdPedido = idPedido,
+                        IdProduto = leitor.GetInt32(5),
+                        Quantidade = leitor.GetInt32(6),
+                        PrecoUnitario = leitor.GetDecimal(7),
+                        Observacao = leitor.IsDBNull(8)
+                            ? null
+                            : leitor.GetString(8),
+                        NomeProduto = leitor.IsDBNull(9)
+                            ? "Produto não encontrado"
+                            : leitor.GetString(9)
+                    });
+                }
             }
+
+            lista = pedidos.Values.ToList();
+
             return lista;
         }
 

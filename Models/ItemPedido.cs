@@ -7,5 +7,6 @@
         public int Quantidade { get; set; }
         public decimal PrecoUnitario { get; set; }
         public string? Observacao { get; set; }
+        public string? NomeProduto { get; set; } = string.Empty;
     }
 }
