@@ -8,7 +8,8 @@
 ![Figma](https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white)
 
 > **Projeto Acadêmico — Universidade Nove de Julho (UNINOVE)**  
-> Disciplina: *Projeto e Modelagem de Sistemas de Software* — Análise e Desenvolvimento de Sistemas (2026)
+> Disciplina: *Projeto de Modelagem de Sistemas de Software* — Análise e Desenvolvimento de Sistemas (2026)  
+> Orientador: *Prof. Leandro Fernandes da Mota*
 
 ---
 
@@ -20,24 +21,27 @@ A construção envolveu engenharia de requisitos (funcionais e não funcionais),
 
 ---
 
-## ✨ Principais Funcionalidades
+## ⚙️ Fluxo Operacional e Responsabilidades
 
-### 🛒 Módulo do Cliente (Totem de Autoatendimento)
-- **Identificação e Fidelidade:** Opção de *Pedido Rápido* sem cadastro ou login via **CPF/Telefone** no *Clube de Vantagens* para acúmulo de pontos e resgate de descontos.
-- **Modalidade de Consumo:** Seleção entre *"Comer Aqui"* (bandeja no local) ou *"Para Levar"* (embalagem para viagem).
-- **Cardápio Digital Interativo:** Navegação por categorias (*Combos, Cafés Quentes, Bebidas Geladas, Salgados, Sobremesas*) com personalização de itens e adicionais.
-- **Checkout e Pagamento:** Integração simulada de pagamento via **PIX no Totem**, **Cartão** ou **Pagamento no Balcão (Dinheiro)**, gerando senha de acompanhamento (ex: `#1168`).
-- **Acessibilidade e Resiliência:** Modo de acessibilidade com reposicionamento da interface para a metade inferior da tela, preservação do carrinho em caso de falha no pagamento, suporte multilíngue (PT/EN/ES) e reset automático após 60 segundos de inatividade.
+A arquitetura do **Mokka Café** organiza a operação em três perfis de acesso e três frentes técnicas de desenvolvimento:
 
-### 👨‍🍳 Módulo da Cozinha (KDS — Kitchen Display System)
-- **Monitor de Pedidos em Tempo Real:** Quadro operacional dividido em *Na Fila*, *Em Preparo* e *Pronto para Retirada*, com alertas visuais/sonoros de tempo de espera e trava contra toques acidentais.
-- **Catálogo Técnico:** Fichas técnicas com ingredientes, tempo estimado de preparo e disponibilidade de itens.
-- **Gestão de Insumos e Equipe:** Controle de estoque mínimo de insumos (bloqueio automático de itens indisponíveis no totem), cadastro de funcionários e dashboard de vendas/compras.
+### 1. Responsabilidades Operacionais por Perfil do Sistema
 
-### 🛠️ Módulo Administrativo (Back-Office)
-- **Dashboard Executivo:** Indicadores de faturamento diário, pedidos concluídos, pedidos em fila e alertas críticos de estoque.
-- **Gerenciamento de Cardápio:** CRUD completo de produtos e combos com definição de preços, categorias, imagens, destaques promocionais e log de auditoria de alterações.
-- **Controle de Pedidos e Relatórios:** Acompanhamento macro da operação e exportação de dados gerenciais.
+| Perfil / Módulo | Escopo Operacional | Principais Responsabilidades e Regras |
+| :--- | :--- | :--- |
+| **👤 Usuário / Cliente** *(Totem)* | Autoatendimento e Fidelidade | Escolher entre *Pedido Rápido* ou *Cliente Fidelidade* (CPF/Telefone), definir consumo (*Comer Aqui* ou *Para Levar*), personalizar itens/adicionais do cardápio digital, pagar via **PIX**, **Cartão** ou **Balcão**, acompanhar senha e utilizar recursos de acessibilidade (interface rebaixada, idiomas PT/EN/ES, retenção de carrinho e reset automático em 60s). |
+| **👨‍🍳 Cozinha / Barista** *(KDS)* | Produção e Controle de Insumos | Gerenciar a fila de pedidos em tempo real (*Na Fila*, *Em Preparo*, *Pronto para Retirada*) com alertas visuais/sonoros e trava anti-erro, consultar fichas técnicas, controlar estoque mínimo de insumos (bloqueando itens indisponíveis no totem em < 1s), gerenciar funcionários e acompanhar compras/vendas da operação. |
+| **🛠️ Administrador** *(Back-Office)* | Gestão Executiva e Cardápio | Monitorar o dashboard diário (faturamento, pedidos concluídos, fila e alertas de estoque), gerenciar o cadastro/edição/exclusão de produtos e combos com destaques promocionais, registrar logs automáticos de auditoria e exportar relatórios gerenciais (PDF/CSV). |
+
+---
+
+### 2. Equipe e Responsabilidades no Desenvolvimento (UNINOVE — ADS 2026)
+
+| Integrante | RA | Área de Atuação | Responsabilidades no Projeto |
+| :--- | :--- | :--- | :--- |
+| **João Vitor do Nascimento Saravalli** | 925115398 | Back-End, Banco de Dados & Requisitos | Modelagem do banco relacional (**SQLite**), implementação da camada **DAO** e regras de negócio em **C# / ASP.NET Core MVC**, integração do fluxo de pedidos/pagamentos e levantamento de requisitos funcionais e não funcionais. |
+| **Stephanie Lorrane da Silva Melo** | 925114433 | UI/UX Design & Front-End | Prototipação das telas no **Figma**, desenvolvimento das interfaces web (**Razor / HTML5 / CSS3**), responsividade do totem e painéis internos, e aplicação de critérios de acessibilidade e usabilidade. |
+| **Débora Sampaio Mesquita de Carvalho** | 925114027 | Processos de Negócio & Documentação | Modelagem do fluxo operacional em **BPMN** (Totem, Cozinha e Barista), análise heurística de concorrência (53 critérios de IHC), validação das regras de negócio e estruturação da documentação técnica. |
 
 ---
 
