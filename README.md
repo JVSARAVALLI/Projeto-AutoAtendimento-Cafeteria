@@ -39,9 +39,9 @@ A arquitetura do **Mokka Café** organiza a operação em três perfis de acesso
 
 | Integrante | RA | Área de Atuação | Responsabilidades no Projeto |
 | :--- | :--- | :--- | :--- |
-| **João Vitor do Nascimento Saravalli** | 925115398 | Back-End, Banco de Dados & Requisitos | Modelagem do banco relacional (**SQLite**), implementação da camada **DAO** e regras de negócio em **C# / ASP.NET Core MVC**, integração do fluxo de pedidos/pagamentos e levantamento de requisitos funcionais e não funcionais. |
+| **João Vitor do Nascimento Saravalli** | 925115398 | Modelagem de Banco de Dados & Documentação | Estruturação inicial e modelagem relacional do banco de dados (**SQLite**), definição de entidades/relacionamentos e elaboração completa da documentação técnica do projeto. |
 | **Stephanie Lorrane da Silva Melo** | 925114433 | UI/UX Design & Front-End | Prototipação das telas no **Figma**, desenvolvimento das interfaces web (**Razor / HTML5 / CSS3**), responsividade do totem e painéis internos, e aplicação de critérios de acessibilidade e usabilidade. |
-| **Débora Sampaio Mesquita de Carvalho** | 925114027 | Processos de Negócio & Documentação | Modelagem do fluxo operacional em **BPMN** (Totem, Cozinha e Barista), análise heurística de concorrência (53 critérios de IHC), validação das regras de negócio e estruturação da documentação técnica. |
+| **Débora Sampaio Mesquita de Carvalho** | 925114027 | Back-End, Processos & Requisitos | Desenvolvimento back-end em **C# / ASP.NET Core MVC** e camada **DAO**, implementação das regras de negócio e fluxo de pedidos/pagamentos, modelagem de processos (**BPMN**), engenharia de requisitos e análise heurística de concorrência. |
 
 ---
 
