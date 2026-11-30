@@ -1,0 +1,192 @@
+﻿@model Projeto_do_semestre.Models.Usuario
+
+@{
+    bool editando = Model.IdUsuario > 0;
+
+    ViewData["Title"] = editando ? "Editar Funcionário" : "Novo Funcionário";
+    Layout = "_Layout_Cozinha";
+}
+
+<div class="container mt-4">
+
+    <!-- Cabeçalho -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>
+                <i class="bi @(editando ? "bi-person-gear" : "bi-person-plus")"></i>
+                @(editando ? "Editar Funcionário" : "Novo Funcionário")
+            </h2>
+
+            <p class="text-muted mb-0">
+                @(editando
+                                ? "Altere as informações do funcionário selecionado."
+                                : "Cadastre um novo integrante para a equipe da cozinha.")
+            </p>
+        </div>
+
+        <a asp-controller="AreaCozinha"
+           asp-action="CozFuncionarios"
+           class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Voltar
+        </a>
+    </div>
+
+    <!-- Mensagem de erro -->
+    @if (ViewBag.Erro != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle"></i>
+            @ViewBag.Erro
+        </div>
+    }
+
+    <!-- Formulário -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <i class="bi bi-person-vcard"></i>
+            Informações do Funcionário
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="AreaCozinha"
+                  asp-action="@(editando ? "EditarFuncionario" : "NovoFuncionario")"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="IdUsuario" />
+
+                <div class="row">
+
+                    <!-- Nome -->
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Nome" class="form-label">
+                            Nome completo
+                        </label>
+
+                        <input asp-for="Nome"
+                               class="form-control"
+                               placeholder="Digite o nome completo"
+                               required />
+                    </div>
+
+                    <!-- CPF -->
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="CPF" class="form-label">
+                            CPF
+                        </label>
+
+                        <input asp-for="CPF"
+                               class="form-control"
+                               placeholder="000.000.000-00"
+                               maxlength="14" />
+                    </div>
+
+                    <!-- E-mail -->
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label">
+                            E-mail
+                        </label>
+
+                        <input asp-for="Email"
+                               type="email"
+                               class="form-control"
+                               placeholder="funcionario@email.com"
+                               required />
+                    </div>
+
+                    <!-- Cargo -->
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Cargo" class="form-label">
+                            Cargo
+                        </label>
+
+                        <select asp-for="Cargo"
+                                class="form-select"
+                                required>
+                            <option value="">Selecione um cargo</option>
+                            <option value="Atendente">Atendente</option>
+                            <option value="Barista">Barista</option>
+                            <option value="Barista Sênior">Barista Sênior</option>
+                            <option value="Auxiliar de Cozinha">Auxiliar de Cozinha</option>
+                            <option value="Gerente">Gerente</option>
+                        </select>
+                    </div>
+
+                    <!-- Senha: somente no cadastro -->
+                    @if (!editando)
+                    {
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Senha" class="form-label">
+                                Senha
+                            </label>
+
+                            <input asp-for="Senha"
+                                   type="password"
+                                   class="form-control"
+                                   placeholder="Digite uma senha"
+                                   required />
+                        </div>
+                    }
+
+                </div>
+
+                <hr />
+
+                <!-- Botões -->
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+                        @if (editando)
+                        {
+                            <button type="submit"
+                                    form="formExcluir"
+                                    class="btn btn-danger"
+                                    onclick="return confirm('Tem certeza que deseja excluir este funcionário?');">
+                                <i class="bi bi-trash"></i>
+                                Excluir Funcionário
+                            </button>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-2">
+
+                        <a asp-controller="AreaCozinha"
+                           asp-action="CozFuncionarios"
+                           class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i>
+                            @(editando ? "Salvar Alterações" : "Cadastrar Funcionário")
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            <!-- Formulário separado para exclusão -->
+            @if (editando)
+            {
+                <form id="formExcluir"
+                      asp-controller="AreaCozinha"
+                      asp-action="ExcluirFuncionario"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.IdUsuario" />
+
+                </form>
+            }
+
+        </div>
+    </div>
+
+</div>

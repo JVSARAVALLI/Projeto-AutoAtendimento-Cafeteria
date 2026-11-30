@@ -1,13 +1,21 @@
+@model List<Projeto_do_semestre.Models.Insumo>
+
 @{
     ViewData["Title"] = "Controle de Insumos";
     Layout = "_Layout_Cozinha";
 }
 
 <div class="container mt-4">
-    <h2><i class="bi bi-box-seam"></i> Gestão de Insumos</h2>
-    
+
+    <h2>
+        <i class="bi bi-box-seam"></i>
+        Gestão de Insumos
+    </h2>
+
     <div class="table-responsive mt-4">
+
         <table class="table table-hover align-middle">
+
             <thead class="table-dark">
                 <tr>
                     <th>Insumo (Descrição)</th>
@@ -16,26 +24,65 @@
                     <th>Status</th>
                 </tr>
             </thead>
+
             <tbody>
-                <tr>
-                    <td>Grão de Café Arábica (Kg)</td>
-                    <td>2</td>
-                    <td>10</td>
-                    <td><span class="badge bg-danger">Em Falta</span></td>
-                </tr>
-                <tr>
-                    <td>Leite Integral (Litros)</td>
-                    <td>15</td>
-                    <td>15</td>
-                    <td><span class="badge bg-success">Normalizado</span></td>
-                </tr>
-                <tr>
-                    <td>Açúcar Sachê (Caixas)</td>
-                    <td>50</td>
-                    <td>10</td>
-                    <td><span class="badge bg-warning text-dark">Em Excesso</span></td>
-                </tr>
+
+                @if (Model != null && Model.Count > 0)
+                {
+                    @foreach (var insumo in Model)
+                    {
+                        <tr>
+                            <!-- Nome e unidade de medida -->
+                            <td>
+                                @insumo.Nome (@insumo.UnidadeMedida)
+                            </td>
+
+                            <!-- Quantidade atual -->
+                            <td>
+                                @insumo.QuantidadeEstoque.ToString("0.##")
+                            </td>
+
+                            <!-- Quantidade ideal -->
+                            <td>
+                                @insumo.EstoqueMinimo.ToString("0.##")
+                            </td>
+
+                            <!-- Status do estoque -->
+                            <td>
+                                @if (insumo.Status == "Em Falta")
+                                {
+                                    <span class="badge bg-danger">
+                                        Em Falta
+                                    </span>
+                                }
+                                else if (insumo.Status == "Normalizado")
+                                {
+                                    <span class="badge bg-success">
+                                        Normalizado
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        Em Excesso
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            Nenhum insumo cadastrado no banco de dados.
+                        </td>
+                    </tr>
+                }
+
             </tbody>
+
         </table>
+
     </div>
 </div>

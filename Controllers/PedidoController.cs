@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Projeto_do_semestre.Dao;
 using Projeto_do_semestre.Models;
 using System.Text.Json;

@@ -20,7 +20,8 @@ builder.Services.AddSession(options =>
 // Banco não precisa ser registrado porque seus métodos são estáticos.
 builder.Services.AddScoped<ProdutoDao>();
 builder.Services.AddScoped<PedidoDao>();
-
+builder.Services.AddScoped<UsuarioDao>();
+builder.Services.AddScoped<InsumoDao>();
 var app = builder.Build();
 
 // 4. Inicialização e teste de conexão com SQLite

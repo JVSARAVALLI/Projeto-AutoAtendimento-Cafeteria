@@ -202,7 +202,10 @@
 
     <span class="text-muted fw-bold small">
         <i class="bi bi-arrow-repeat me-1 text-success"></i>
-        Atualizado em @DateTime.Now.ToString("HH:mm")
+        Atualizado em @TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                TimeZoneInfo.FindSystemTimeZoneById("E. South America Standard Time")
+                ).ToString("HH:mm")
     </span>
 </div>
 

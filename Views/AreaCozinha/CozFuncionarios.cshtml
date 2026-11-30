@@ -1,36 +1,90 @@
+@model List<Projeto_do_semestre.Models.Usuario>
+
 @{
-    ViewData["Title"] = "Quadro de Funcionários";
+    ViewData["Title"] = "Funcionários";
     Layout = "_Layout_Cozinha";
 }
 
 <div class="container mt-4">
+
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="bi bi-people"></i> Equipe da Cozinha</h2>
-        <button class="btn btn-primary">+ Novo Funcionário</button>
+        <div>
+            <h2>
+                <i class="bi bi-people"></i>
+                Funcionários
+            </h2>
+            <p class="text-muted mb-0">
+                Gerencie os funcionários da equipe da cozinha.
+            </p>
+        </div>
+
+        <a asp-controller="AreaCozinha"
+           asp-action="NovoFuncionario"
+           class="btn btn-primary">
+            <i class="bi bi-person-plus"></i>
+            Novo Funcionário
+        </a>
     </div>
 
-    <table class="table table-striped">
-        <thead class="table-dark">
-            <tr>
-                <th>Nome</th>
-                <th>Cargo</th>
-                <th>CPF</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>João Saravalli</td>
-                <td>Barista Sênior</td>
-                <td>123.456.789-00</td>
-                <td><button class="btn btn-sm btn-secondary">Editar</button></td>
-            </tr>
-            <tr>
-                <td>Maria Oliveira</td>
-                <td>Auxiliar de Cozinha</td>
-                <td>987.654.321-11</td>
-                <td><button class="btn btn-sm btn-secondary">Editar</button></td>
-            </tr>
-        </tbody>
-    </table>
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            <i class="bi bi-list-ul"></i>
+            Funcionários cadastrados
+        </div>
+
+        <div class="card-body">
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-info mb-0">
+                    Nenhum funcionário cadastrado.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nome</th>
+                                <th>CPF</th>
+                                <th>E-mail</th>
+                                <th>Cargo</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var funcionario in Model)
+                            {
+                                <tr>
+                                    <td>@funcionario.Nome</td>
+                                    <td>@funcionario.CPF</td>
+                                    <td>@funcionario.Email</td>
+                                    <td>@funcionario.Cargo</td>
+
+                                    <td class="text-center">
+                                        <a asp-controller="AreaCozinha"
+                                           asp-action="EditarFuncionario"
+                                           asp-route-id="@funcionario.IdUsuario"
+                                           class="btn btn-sm btn-secondary">
+                                            <i class="bi bi-pencil"></i>
+                                            Editar
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
 </div>

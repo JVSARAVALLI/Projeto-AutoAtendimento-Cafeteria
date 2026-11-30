@@ -106,7 +106,14 @@ namespace Projeto_do_semestre.Dao
                     {
                         IdPedido = idPedido,
                         NumeroSenha = leitor.GetInt32(1),
-                        DataHoraPedido = leitor.GetDateTime(2),
+                        DataHoraPedido = TimeZoneInfo.ConvertTimeFromUtc(
+                        DateTime.SpecifyKind(
+                        leitor.GetDateTime(2),
+                        DateTimeKind.Utc
+                        ),
+                        TimeZoneInfo.FindSystemTimeZoneById(
+                        "E. South America Standard Time")
+                        ),
                         Status = leitor.GetString(3),
                         ValorTotal = leitor.GetDecimal(4)
                     };
